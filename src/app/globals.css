@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --background: #f7f8fc;
+  --foreground: #101830;
+  --muted-foreground: #495570;
+  --primary: #6033ce;
+  --card: #fff;
+  --border: #dfe4f0;
+  --radius: 0.75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #090f22;
+    --foreground: #f1f4ff;
+    --muted-foreground: #b7c2df;
+    --primary: #bca6ff;
+    --card: #121b33;
+    --border: #34405f;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #090f22;
+  --foreground: #f1f4ff;
+  --muted-foreground: #b7c2df;
+  --primary: #bca6ff;
+  --card: #121b33;
+  --border: #34405f;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+.identity-frame:has([data-workspace]) {
+  max-width: 1280px;
+}
+.identity-content:has([data-workspace]) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-card: var(--card);
+  --color-border: var(--border);
+}
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+}
+
+.catalog-hero {
+  background-image: url("/images/eventora-courtyard.webp");
+}
+@media (max-width: 639px) {
+  .catalog-hero {
+    background-image: url("/images/eventora-courtyard-mobile.webp");
+  }
+}
+

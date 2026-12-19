@@ -1,0 +1,518 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["eventora"]
+}
+
+model Foundation {
+  id        Int      @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("foundation")
+  @@schema("eventora")
+}
+
+enum Role {
+  CUSTOMER
+  ORGANIZER
+  ADMIN
+
+  @@schema("eventora")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@schema("eventora")
+}
+
+enum TokenPurpose {
+  VERIFY
+  RESET
+
+  @@schema("eventora")
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+
+  @@schema("eventora")
+}
+
+model User {
+  id              String             @id @default(uuid()) @db.Uuid
+  email           String             @unique
+  name            String
+  passwordHash    String
+  verifiedAt      DateTime?          @db.Timestamptz(3)
+  role            Role               @default(CUSTOMER)
+  status          UserStatus         @default(ACTIVE)
+  sessionVersion  Int                @default(0)
+  mfaSecret       String?
+  lastMfaStep     Int                @default(-1)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(3)
+  tokens          AccountToken[]
+  application     OrganizerProfile?  @relation("Applicant")
+  decisions       OrganizerProfile[] @relation("Reviewer")
+  audit           AuditLog[]
+  eventDecisions  Event[]
+  eventReports    EventReport[]
+  assignedReports EventReport[]      @relation("ReportAssignee")
+  wishlists       Wishlist[]
+  reviews         Review[]
+  reviewDecisions Review[]           @relation("ReviewModerator")
+  bookings        Booking[]
+  checkIns        CheckIn[]
+  notifications   Notification[]
+  outboxJobs      OutboxJob[]
+  bookingEmails   Boolean            @default(true)
+  theme           String             @default("SYSTEM")
+
+  @@map("users")
+  @@schema("eventora")
+}
+
+model AccountToken {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @db.Uuid
+  user       User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  digest     String       @unique
+  purpose    TokenPurpose
+  expiresAt  DateTime     @db.Timestamptz(3)
+  consumedAt DateTime?    @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, purpose])
+  @@map("account_tokens")
+  @@schema("eventora")
+}
+
+model OrganizerProfile {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @unique @db.Uuid
+  user         User              @relation("Applicant", fields: [userId], references: [id], onDelete: Restrict)
+  businessName String
+  contact      String
+  status       ApplicationStatus @default(PENDING)
+  version      Int               @default(0)
+  decisionById String?           @db.Uuid
+  decisionBy   User?             @relation("Reviewer", fields: [decisionById], references: [id], onDelete: Restrict)
+  events       Event[]
+  reason       String?
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([decisionById])
+  @@map("organizer_profiles")
+  @@schema("eventora")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action    String
+  targetId  String   @db.Uuid
+  reason    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([targetId, createdAt])
+  @@index([actorId])
+  @@map("audit_logs")
+  @@schema("eventora")
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+  @@schema("eventora")
+}
+
+enum EventStatus {
+  DRAFT
+  SUBMITTED
+  REJECTED
+  PUBLISHED
+  PAUSED
+  CANCELLED
+
+  @@schema("eventora")
+}
+
+model EventCategory {
+  id         String    @id @default(uuid()) @db.Uuid
+  slug       String    @unique
+  name       String    @unique
+  archivedAt DateTime? @db.Timestamptz(3)
+  version    Int       @default(0)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  events     Event[]
+
+  @@map("event_categories")
+  @@schema("eventora")
+}
+
+model Event {
+  id           String           @id @default(uuid()) @db.Uuid
+  organizerId  String           @db.Uuid
+  organizer    OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  categoryId   String           @db.Uuid
+  category     EventCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  slug         String           @unique
+  title        String
+  description  String
+  schedule     String
+  venue        String
+  address      String
+  city         String
+  zone         String           @default("Asia/Kolkata")
+  startsAt     DateTime         @db.Timestamptz(3)
+  endsAt       DateTime         @db.Timestamptz(3)
+  capacity     Int
+  status       EventStatus      @default(DRAFT)
+  version      Int              @default(0)
+  decisionById String?          @db.Uuid
+  decisionBy   User?            @relation(fields: [decisionById], references: [id], onDelete: Restrict)
+  reason       String?
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @db.Timestamptz(3)
+  banner       EventImage?
+  tiers        TicketType[]
+  reports      EventReport[]
+  bookings     Booking[]
+  wishlists    Wishlist[]
+  reviews      Review[]
+
+  @@index([status, startsAt, id])
+  @@index([city, categoryId, startsAt])
+  @@index([categoryId])
+  @@index([organizerId, status])
+  @@index([decisionById])
+  @@map("events")
+  @@schema("eventora")
+}
+
+model EventImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventId   String   @unique @db.Uuid
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  publicId  String   @unique
+  alt       String
+  width     Int
+  height    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("event_images")
+  @@schema("eventora")
+}
+
+model TicketType {
+  id           String        @id @default(uuid()) @db.Uuid
+  eventId      String        @db.Uuid
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  name         String
+  pricePaise   Int           @default(0)
+  capacity     Int
+  saleStart    DateTime      @db.Timestamptz(3)
+  saleEnd      DateTime      @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  bookingItems BookingItem[]
+
+  @@unique([eventId, name])
+  @@map("ticket_types")
+  @@schema("eventora")
+}
+
+model EventReport {
+  id         String    @id @default(uuid()) @db.Uuid
+  eventId    String?   @db.Uuid
+  event      Event?    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  userId     String?   @db.Uuid
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  replyEmail String?
+  subject    String
+  body       String
+  status     String    @default("OPEN")
+  version    Int       @default(0)
+  assigneeId String?   @db.Uuid
+  assignee   User?     @relation("ReportAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  resolution String?
+  resolvedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([eventId])
+  @@index([userId])
+  @@index([assigneeId])
+  @@map("event_reports")
+  @@schema("eventora")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  HELD
+  EXPIRED
+
+  @@schema("eventora")
+}
+
+model Booking {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @db.Uuid
+  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  eventId       String         @db.Uuid
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  reference     String         @unique
+  requestKey    String         @db.Uuid
+  requestHash   String
+  status        BookingStatus  @default(CONFIRMED)
+  totalPaise    Int            @default(0)
+  currency      String         @default("INR")
+  termsVersion  String
+  confirmedAt   DateTime?      @db.Timestamptz(3)
+  expiresAt     DateTime?      @db.Timestamptz(3)
+  cancelledAt   DateTime?      @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  items         BookingItem[]
+  notifications Notification[]
+  outboxJobs    OutboxJob[]
+  paymentOrder  PaymentOrder?
+
+  @@unique([userId, requestKey])
+  @@index([eventId, status])
+  @@index([status, expiresAt])
+  @@index([userId, createdAt])
+  @@map("bookings")
+  @@schema("eventora")
+}
+
+model BookingItem {
+  id               String         @id @default(uuid()) @db.Uuid
+  bookingId        String         @db.Uuid
+  booking          Booking        @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  ticketTypeId     String         @db.Uuid
+  ticketType       TicketType     @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+  quantity         Int
+  unitPaise        Int            @default(0)
+  tierNameSnapshot String
+  guests           BookingGuest[]
+
+  @@unique([bookingId, ticketTypeId])
+  @@index([ticketTypeId])
+  @@map("booking_items")
+  @@schema("eventora")
+}
+
+model BookingGuest {
+  id            String         @id @default(uuid()) @db.Uuid
+  bookingItemId String         @db.Uuid
+  bookingItem   BookingItem    @relation(fields: [bookingItemId], references: [id], onDelete: Restrict)
+  ordinal       Int
+  attendeeName  String
+  ticket        DigitalTicket?
+
+  @@unique([bookingItemId, ordinal])
+  @@map("booking_guests")
+  @@schema("eventora")
+}
+
+model DigitalTicket {
+  id             String       @id @default(uuid()) @db.Uuid
+  guestId        String       @unique @db.Uuid
+  guest          BookingGuest @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  tokenDigest    String       @unique
+  encryptedToken String
+  keyVersion     Int          @default(1)
+  voidedAt       DateTime?    @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  checkIn        CheckIn?
+
+  @@map("digital_tickets")
+  @@schema("eventora")
+}
+
+model CheckIn {
+  id         String        @id @default(uuid()) @db.Uuid
+  ticketId   String        @unique @db.Uuid
+  ticket     DigitalTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  operatorId String        @db.Uuid
+  operator   User          @relation(fields: [operatorId], references: [id], onDelete: Restrict)
+  scannedAt  DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([operatorId])
+  @@map("check_ins")
+  @@schema("eventora")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  kind      String
+  message   String
+  bookingId String    @db.Uuid
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  dedupeKey String    @unique
+  readAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, readAt, createdAt])
+  @@index([bookingId])
+  @@map("notifications")
+  @@schema("eventora")
+}
+
+model OutboxJob {
+  id            String    @id @default(uuid()) @db.Uuid
+  businessKey   String    @unique
+  userId        String    @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  bookingId     String    @db.Uuid
+  booking       Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  kind          String
+  state         String    @default("PENDING")
+  attempts      Int       @default(0)
+  nextRunAt     DateTime  @default(now()) @db.Timestamptz(3)
+  leaseUntil    DateTime? @db.Timestamptz(3)
+  leaseToken    String?
+  lastErrorCode String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([state, nextRunAt])
+  @@index([userId])
+  @@index([bookingId])
+  @@map("outbox_jobs")
+  @@schema("eventora")
+}
+
+model PaymentOrder {
+  id              String    @id @default(uuid()) @db.Uuid
+  bookingId       String    @unique @db.Uuid
+  booking         Booking   @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  providerOrderId String?   @unique
+  receipt         String    @unique
+  amountPaise     Int
+  currency        String    @default("INR")
+  status          String    @default("CREATING")
+  submittedAt     DateTime? @db.Timestamptz(3)
+  nextCheckAt     DateTime  @default(now()) @db.Timestamptz(3)
+  leaseUntil      DateTime? @db.Timestamptz(3)
+  leaseToken      String?
+  errorCode       String?
+  payments        Payment[]
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([nextCheckAt])
+  @@map("payment_orders")
+  @@schema("eventora")
+}
+
+model Payment {
+  id                String       @id @default(uuid()) @db.Uuid
+  orderId           String       @db.Uuid
+  order             PaymentOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  providerPaymentId String       @unique
+  status            String
+  amountPaise       Int
+  currency          String
+  winner            Boolean      @default(false)
+  capturedAt        DateTime?    @db.Timestamptz(3)
+  reviewReason      String?
+  refund            Refund?
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([orderId])
+  @@map("payments")
+  @@schema("eventora")
+}
+
+model Refund {
+  id               String    @id @default(uuid()) @db.Uuid
+  paymentId        String    @unique @db.Uuid
+  payment          Payment   @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  providerRefundId String?   @unique
+  amountPaise      Int
+  status           String    @default("PENDING")
+  reason           String
+  completedAt      DateTime? @db.Timestamptz(3)
+  nextCheckAt      DateTime  @default(now()) @db.Timestamptz(3)
+  leaseUntil       DateTime? @db.Timestamptz(3)
+  leaseToken       String?
+  attempts         Int       @default(0)
+  errorCode        String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([status, nextCheckAt])
+  @@map("refunds")
+  @@schema("eventora")
+}
+
+model WebhookReceipt {
+  id                String   @id @default(uuid()) @db.Uuid
+  eventIdExternal   String   @unique
+  payloadDigest     String
+  providerOrderId   String?
+  providerPaymentId String?
+  providerRefundId  String?
+  state             String   @default("PENDING")
+  nextCheckAt       DateTime @default(now()) @db.Timestamptz(3)
+  attempts          Int      @default(0)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([state, nextCheckAt])
+  @@map("webhook_receipts")
+  @@schema("eventora")
+}
+
+model Wishlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  eventId   String   @db.Uuid
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, eventId])
+  @@index([eventId])
+  @@map("wishlists")
+  @@schema("eventora")
+}
+
+model Review {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  eventId     String   @db.Uuid
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  rating      Int
+  body        String
+  status      String   @default("PENDING")
+  version     Int      @default(0)
+  moderatorId String?  @db.Uuid
+  moderator   User?    @relation("ReviewModerator", fields: [moderatorId], references: [id], onDelete: Restrict)
+  reason      String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([userId, eventId])
+  @@index([eventId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([moderatorId])
+  @@map("reviews")
+  @@schema("eventora")
+}

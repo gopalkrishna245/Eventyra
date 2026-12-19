@@ -1,0 +1,74 @@
+{
+  "name": "eventora",
+  "version": "0.0.0",
+  "private": true,
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "prisma generate && next typegen && tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "test:identity": "playwright test -c playwright.identity.config.ts",
+    "admin:provision": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/provision-admin.ts",
+    "db:validate": "prisma validate",
+    "db:deploy": "prisma migrate deploy",
+    "db:check": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/db-check.ts",
+    "release:env": "node --env-file-if-exists=.env --import tsx scripts/check-release-env.ts",
+    "release:db": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/check-runtime-security.ts",
+    "check": "npm run db:validate && npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@zxing/browser": "0.2.1",
+    "class-variance-authority": "0.7.1",
+    "cloudinary": "2.12.0",
+    "clsx": "2.1.1",
+    "lucide-react": "1.93.0",
+    "next": "16.5.2",
+    "next-auth": "4.24.15",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "react-is": "19.2.9",
+    "recharts": "3.11.3",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@next/eslint-plugin-next": "16.5.2",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "dotenv": "18.0.10",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "4.1.12",
+    "web-vitals": "6.2.3"
+  }
+}

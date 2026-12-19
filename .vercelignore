@@ -1,0 +1,15 @@
+.git/
+.local/
+.next/
+.vercel/
+node_modules/
+out/
+coverage/
+test-results/
+playwright-report/
+src/generated/
+*.tsbuildinfo
+*.log
+.env*
+EduRegister.html
+EduRegister.pptx
