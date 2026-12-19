@@ -2,7 +2,13 @@
 
 Eventyra includes identity, event discovery, free admission, Razorpay TEST payments and role-specific operations. The [identity setup](docs/IDENTITY_OPERATIONS.md) covers administrator enrollment and roles. The [catalog setup](docs/CATALOG_OPERATIONS.md) covers Cloudinary and moderation. The [admission setup](docs/ADMISSION_OPERATIONS.md) covers check-in, encryption and scheduled email. The [test payment setup](docs/TEST_PAYMENT_OPERATIONS.md) covers reservations and refunds. The [operations guide](docs/OPERATIONS_GUIDE.md) covers account features, exports, moderation and analytics.
 
-The [release readiness runbook](docs/RELEASE_READINESS.md) covers Phase 6 verification, environment validation, runtime database security, monitoring, backups and rollback. Production promotion awaits final review.
+The [release readiness runbook](docs/RELEASE_READINESS.md) covers Phase 6 verification, environment validation, runtime database security, monitoring, backups and rollback.
+
+## Hosted private pilot
+
+- [Production](https://eventyra.vercel.app) is a protected pilot requiring Vercel Authentication. Payments are disabled, and the Resend test sender is limited to the verified account email until a custom sending domain is configured.
+- [Staging](https://eventyra-staging.vercel.app) uses a separate protected project and database.
+- The production Vercel project is connected to this GitHub repository. Pushes to `main` trigger automatic production builds and deployments using the project's protected environment configuration. Review changes and run `npm run check` before pushing. Database migrations are applied separately using the trusted migration environment.
 
 ## Local development
 
