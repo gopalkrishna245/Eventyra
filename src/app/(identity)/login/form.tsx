@@ -22,7 +22,7 @@ export default function LoginForm({ returnTo }: { returnTo: string }) {
       setMessage("Sign-in is temporarily unavailable.");
     } finally { setPending(false); }
   }
-  return <form method="post" onSubmit={submit} className="grid max-w-md gap-4">
+  return <form data-authentication method="post" onSubmit={submit} className="grid gap-4">
     <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
     <Field label="Password" name="password" type="password" autoComplete="current-password" required maxLength={128} />
     <Field label="Authenticator code (admins only)" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" />

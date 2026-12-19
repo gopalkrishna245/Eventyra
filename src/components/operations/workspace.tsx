@@ -32,16 +32,16 @@ export function Workspace({ area, user, children }: { area: keyof typeof links; 
   }, [user.theme]);
   const items = !user.verified ? links.account.slice(0, 1) : links[area];
   return <div data-workspace className="grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6">
-    <aside className="min-w-0 rounded-2xl border border-border bg-card p-4 self-start lg:sticky lg:top-5">
+    <aside className="min-w-0 self-start rounded-xl border border-border bg-card p-4 lg:sticky lg:top-5">
       <div className="mb-4 flex items-center gap-3">
-        <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-700 text-sm font-bold text-white" aria-hidden>{user.name.slice(0, 2).toUpperCase()}</div>
+        <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-muted text-sm font-bold text-primary" aria-hidden>{user.name.slice(0, 2).toUpperCase()}</div>
         <div className="min-w-0"><p className="truncate font-semibold">{user.name}</p><p className="text-xs capitalize text-muted-foreground">{area} workspace</p></div>
       </div>
       <nav aria-label={area + " navigation"} className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
         {items.map(([href, label, Icon]) => {
           const active = href === "/" + area ? path === href : path === href || path.startsWith(href + "/");
           return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium no-underline! ${active ? "bg-primary/12 text-primary" : "hover:bg-background"}`}>
+            className={`flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium no-underline! ${active ? "bg-surface-muted font-semibold text-primary" : "hover:bg-background"}`}>
             <Icon aria-hidden className="size-4 shrink-0" />{label}
           </Link>;
         })}
@@ -54,6 +54,6 @@ export function Workspace({ area, user, children }: { area: keyof typeof links; 
         <Link href="/explore">Explore events</Link>
       </div>}
     </aside>
-    <div className="min-w-0 space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-7">{children}</div>
+    <div className="min-w-0 space-y-5 rounded-xl border border-border bg-card p-4 sm:p-7">{children}</div>
   </div>;
 }

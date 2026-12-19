@@ -18,7 +18,7 @@ export default async function Page() {
     ledger(reportRange(undefined, undefined), organizerId),
   ]);
   return <><div className="flex flex-wrap items-center justify-between gap-3"><Heading>Organizer workspace</Heading>
-    <Link className="rounded-lg bg-[#6033ce] px-4 py-2 text-sm font-semibold text-white" href="/organizer/events/new">Create event</Link></div>
+    <Link className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href="/organizer/events/new">Create event</Link></div>
     <Metrics items={[{ label: "My events", value: events }, { label: "Upcoming published", value: open }, { label: "Current confirmed places", value: places._sum.quantity ?? 0 }]} />
     <h2 className="text-xl font-semibold">Last 30 days</h2><LedgerMetrics values={totals(days)} /><Link href="/organizer/analytics">Open analytics</Link>
     <h2 className="text-xl font-semibold">Recent listings</h2>

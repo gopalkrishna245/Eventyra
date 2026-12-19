@@ -1,5 +1,5 @@
-export const inputClass = "w-full rounded-lg border border-border bg-background px-3 py-2 focus-visible:outline-2 focus-visible:outline-primary";
-export const buttonClass = "w-fit rounded-lg bg-[#6033ce] px-4 py-3 font-semibold text-white hover:bg-[#5429b8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
+export const inputClass = "min-h-11 w-full min-w-0 rounded-lg border border-control-border bg-background px-3 py-2 focus-visible:outline-2 focus-visible:outline-primary";
+export const buttonClass = "inline-flex min-h-11 w-fit items-center justify-center rounded-lg bg-primary px-4 py-2.5 font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
 
 export function Field({ label, ...props }: React.ComponentProps<"input"> & { label: string }) {
   return <label className="grid gap-1.5 text-sm font-medium">{label}<input className={inputClass} {...props} /></label>;

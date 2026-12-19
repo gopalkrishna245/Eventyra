@@ -3,7 +3,7 @@ import type { LedgerDay } from "@/server/analytics";
 
 export function Metrics({ items }: { items: { label: string; value: string | number; detail?: string }[] }) {
   return <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-    {items.map((item) => <div key={item.label} className="min-w-0 space-y-2 rounded-xl border border-border bg-background p-4">
+    {items.map((item) => <div key={item.label} className="min-w-0 space-y-2 rounded-lg border border-border bg-background p-4">
       <dt className="text-sm font-medium text-muted-foreground">{item.label}</dt>
       <dd className="break-words text-2xl font-semibold tabular-nums sm:text-3xl">{item.value}</dd>
       {item.detail && <dd className="text-xs text-muted-foreground">{item.detail}</dd>}

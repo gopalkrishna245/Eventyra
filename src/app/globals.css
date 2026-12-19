@@ -2,38 +2,62 @@
 
 :root {
   color-scheme: light dark;
-  --background: #f7f8fc;
-  --foreground: #101830;
-  --muted-foreground: #495570;
-  --primary: #6033ce;
-  --card: #fff;
-  --border: #dfe4f0;
-  --radius: 0.75rem;
+  --background: #f7f7f3;
+  --foreground: #202823;
+  --muted-foreground: #56625b;
+  --primary: #315d48;
+  --primary-foreground: #ffffff;
+  --primary-hover: #234735;
+  --card: #ffffff;
+  --surface-muted: #e9ede6;
+  --border: #d9dfd6;
+  --control-border: #78847a;
+  --radius: 0.5rem;
+  --chart-places: #466b57;
+  --chart-admissions: #8b7960;
+  --chart-refunds: #a7593e;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #090f22;
-    --foreground: #f1f4ff;
-    --muted-foreground: #b7c2df;
-    --primary: #bca6ff;
-    --card: #121b33;
-    --border: #34405f;
+    --background: #141c18;
+    --foreground: #eef0e9;
+    --muted-foreground: #bac6bb;
+    --primary: #a9cbb4;
+    --primary-foreground: #172b20;
+    --primary-hover: #c3decc;
+    --card: #202b24;
+    --surface-muted: #2d3b30;
+    --border: #405246;
+    --control-border: #829285;
+    --chart-places: #a9cbb4;
+    --chart-admissions: #cab28e;
+    --chart-refunds: #e0a084;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #090f22;
-  --foreground: #f1f4ff;
-  --muted-foreground: #b7c2df;
-  --primary: #bca6ff;
-  --card: #121b33;
-  --border: #34405f;
+  --background: #141c18;
+  --foreground: #eef0e9;
+  --muted-foreground: #bac6bb;
+  --primary: #a9cbb4;
+  --primary-foreground: #172b20;
+  --primary-hover: #c3decc;
+  --card: #202b24;
+  --surface-muted: #2d3b30;
+  --border: #405246;
+  --control-border: #829285;
+  --chart-places: #a9cbb4;
+  --chart-admissions: #cab28e;
+  --chart-refunds: #e0a084;
 }
 :root[data-theme="light"] {
   color-scheme: light;
 }
 .identity-frame:has([data-workspace]) {
   max-width: 1280px;
+}
+.identity-frame:has([data-authentication]) {
+  max-width: 36rem;
 }
 .identity-content:has([data-workspace]) {
   background: transparent;
@@ -45,15 +69,31 @@
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-card: var(--card);
+  --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-control-border: var(--control-border);
 }
 body {
   @apply bg-background text-foreground font-sans antialiased;
 }
 
+.editorial-heading {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
 .catalog-hero {
   background-image: url("/images/eventora-courtyard.webp");
+  background-position: 58% center;
 }
 @media (max-width: 639px) {
   .catalog-hero {

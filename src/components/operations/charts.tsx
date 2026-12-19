@@ -15,8 +15,8 @@ export function LedgerCharts({ days }: { days: LedgerDay[] }) {
             <XAxis dataKey="day" tickFormatter={(day: string) => day.slice(5)} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} minTickGap={12} />
             <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={40} />
             <Tooltip contentStyle={tooltipStyle} /><Legend />
-            <Bar dataKey="places" name="Places confirmed" fill="#7755df" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-            <Bar dataKey="admitted" name="Admitted" fill="#14a296" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="places" name="Places confirmed" fill="var(--chart-places)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="admitted" name="Admitted" fill="var(--chart-admissions)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -30,9 +30,9 @@ export function LedgerCharts({ days }: { days: LedgerDay[] }) {
             <XAxis dataKey="day" tickFormatter={(day: string) => day.slice(5)} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} minTickGap={12} />
             <YAxis tickFormatter={(value: number) => "₹" + value / 100} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={66} />
             <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatINR(Number(value))} /><Legend />
-            <Line type="monotone" dataKey="gross" name="Gross" stroke="#7755df" strokeWidth={2} dot={false} isAnimationActive={false} />
-            <Line type="monotone" dataKey="refunds" name="Refunds" stroke="#e07a46" strokeWidth={2} dot={false} isAnimationActive={false} />
-            <Line type="monotone" dataKey="net" name="Net" stroke="#14a296" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="gross" name="Gross" stroke="var(--chart-places)" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="refunds" name="Refunds" stroke="var(--chart-refunds)" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="net" name="Net" stroke="var(--chart-admissions)" strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

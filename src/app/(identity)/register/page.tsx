@@ -3,7 +3,7 @@ import { buttonClass, Field, Heading, Notice, type IdentityPage } from "../field
 
 export default async function Page({ searchParams }: IdentityPage) {
   return <><Heading>Create an account</Heading><Notice status={(await searchParams).status} />
-    <form action={register} className="grid max-w-md gap-4">
+    <form data-authentication action={register} className="grid gap-4">
       <Field label="Name" name="name" autoComplete="name" required maxLength={100} />
       <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
       <Field label="Password (at least 12 characters)" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
