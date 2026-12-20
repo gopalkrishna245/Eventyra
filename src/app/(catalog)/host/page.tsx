@@ -29,7 +29,7 @@ export default async function Host() {
         <p>Verify your email before applying to become an organizer.</p>
         <Link className={buttonClass} href="/verify-email">Verify your email</Link>
       </div> : user.role === "ADMIN" ? <div className="space-y-3">
-        <p>Your current account manages approvals. Sign in with your separate organizer account to host an event.</p>
+        <p>You are signed in as an administrator. Use your separate organizer email and password to create events. Signing in again with the administrator account returns to this page.</p>
         <div className="flex flex-wrap items-center gap-4">
           <SignOut label="Switch to organizer account" callbackUrl="/login?returnTo=/host" />
           <Link className="font-medium text-primary underline underline-offset-4" href="/admin/organizers">Review organizer applications</Link>
