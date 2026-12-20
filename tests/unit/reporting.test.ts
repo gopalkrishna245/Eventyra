@@ -21,6 +21,7 @@ it("neutralizes formulas and quotes comma, quote and newline cells", () => {
 
 it("only permits internal application return paths", () => {
   expect(safeReturnPath("/checkout/event?status=held")).toBe("/checkout/event?status=held");
+  expect(safeReturnPath("/host")).toBe("/host");
   for (const path of ["//example.org", "https://example.org", "/\\example.org", "/%2f%2fevil.test", "/account/../../login"]) {
     expect(safeReturnPath(path)).toBe("/account");
   }

@@ -2,6 +2,6 @@
 import { signOut } from "next-auth/react";
 import { buttonClass } from "../fields";
 
-export function SignOut() {
-  return <button className={buttonClass} onClick={() => void signOut({ callbackUrl: "/login" })}>Sign out</button>;
+export function SignOut({ label = "Sign out", callbackUrl = "/login" }: { label?: string; callbackUrl?: string }) {
+  return <button className={buttonClass} onClick={() => void signOut({ callbackUrl })}>{label}</button>;
 }

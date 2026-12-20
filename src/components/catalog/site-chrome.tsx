@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Ticket, UserRound } from "lucide-react";
+import { Plus, Ticket, UserRound } from "lucide-react";
 
 export function SiteHeader() {
   return <>
@@ -10,6 +10,9 @@ export function SiteHeader() {
           <Ticket aria-hidden className="size-6 text-primary" strokeWidth={1.8} />Eventyra
         </Link>
         <Link href="/explore" className="inline-flex min-h-11 items-center text-sm font-medium hover:text-primary">Explore</Link>
+        <Link href="/host" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
+          <Plus aria-hidden className="size-4" />Host an event
+        </Link>
         <Link href="/about" className="inline-flex min-h-11 items-center text-sm font-medium hover:text-primary">About</Link>
         <Link href="/contact" className="inline-flex min-h-11 items-center text-sm font-medium hover:text-primary">Contact</Link>
         <Link href="/account" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold text-primary hover:border-primary">

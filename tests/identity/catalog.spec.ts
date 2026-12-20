@@ -49,7 +49,9 @@ test("creates and reviews an event, keeps its banner private, and removes a paus
   });
   await enter(moderator, "reviewer@catalog.test", new TOTP({ secret: adminSeed }).generate());
   await enter(page, "host@catalog.test");
-  await page.goto("/organizer/events/new");
+  await page.goto("/host");
+  await page.getByRole("link", { name: "Create event", exact: true }).click();
+  await expect(page).toHaveURL(/\/organizer\/events\/new$/);
   await page.getByLabel("Event title").fill("Monsoon Music");
   await page.getByRole("combobox", { name: "Category", exact: true }).selectOption({ label: "Music" });
   await page.getByLabel("Description", { exact: true }).fill("A live evening of independent music.");

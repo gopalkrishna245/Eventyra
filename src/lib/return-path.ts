@@ -4,7 +4,7 @@ export function safeReturnPath(value: unknown) {
   try {
     const url = new URL(value, "https://eventora.invalid");
     if (url.origin !== "https://eventora.invalid" ||
-        !/^\/(account|checkout|events|explore|organizer|admin)(\/|$)/.test(url.pathname)) return "/account";
+        !/^\/(account|checkout|events|explore|host|organizer|admin)(\/|$)/.test(url.pathname)) return "/account";
     return url.pathname + url.search;
   } catch {
     return "/account";

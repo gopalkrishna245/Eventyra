@@ -28,6 +28,7 @@ export default async function Home() {
             </label>
             <button className="min-h-11 min-w-20 flex-auto rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover sm:flex-none">Search</button>
           </form>
+          <Link href="/host" className="inline-flex w-fit items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline">Create your event <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
         <div aria-hidden className="catalog-hero min-h-52 bg-cover sm:min-h-72 md:min-h-full" />
       </section>
